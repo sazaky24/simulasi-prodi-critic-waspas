@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Pilihan Prodi — Universitas Top 5 Terbesar di Indonesia</title>
+    <style>
+        :root {
+            --bg: #eef2f7;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --brand: #0f766e;
+            --brand-2: #0d9488;
+            --brand-ink: #134e4a;
+            --brand-soft: #ccfbf1;
+            --accent: #f59e0b;
+            --accent-soft: #fef3c7;
+            --ok: #059669;
+            --ok-soft: #d1fae5;
+            --warn: #d97706;
+            --warn-soft: #fef3c7;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+            --shadow-md: 0 10px 30px -12px rgba(15, 23, 42, .25);
+            --shadow-lg: 0 30px 60px -20px rgba(15, 23, 42, .35);
+            --radius: 18px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink);
+            line-height: 1.55;
+            background:
+                radial-gradient(1000px 600px at 100% -10%, rgba(13, 148, 136, .10), transparent 60%),
+                radial-gradient(800px 500px at -10% 20%, rgba(245, 158, 11, .08), transparent 55%),
+                var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+        body.no-scroll { overflow: hidden; }
+        h1, h2, h3, p { margin: 0; }
+        button { font: inherit; color: inherit; cursor: pointer; }
+        input { font: inherit; }
+        svg { display: block; }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            color: #e6fffb;
+            padding: clamp(2rem, 5vw, 4rem) 1.25rem clamp(3.2rem, 7vw, 5rem);
+            background:
+                radial-gradient(1200px 520px at 12% -20%, rgba(245, 158, 11, .28), transparent 60%),
+                radial-gradient(900px 480px at 100% 0%, rgba(45, 212, 191, .30), transparent 55%),
+                linear-gradient(135deg, #061826 0%, #0a2f33 52%, #0f766e 100%);
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+            background-size: 44px 44px;
+            -webkit-mask-image: radial-gradient(700px 400px at 70% 20%, #000, transparent 75%);
+            mask-image: radial-gradient(700px 400px at 70% 20%, #000, transparent 75%);
+        }
+        .hero-inner { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; }
+        .brand { display: flex; align-items: center; gap: 1rem; }
+        .brand-mark {
+            width: 58px; height: 58px; flex: none;
+            display: grid; place-items: center;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+            border: 1px solid rgba(255, 255, 255, .22);
+            box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .6);
+            backdrop-filter: blur(6px);
+        }
+        .brand-eyebrow {
+            display: block;
+            font-size: .7rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #99f6e4;
+            font-weight: 700;
+            margin-bottom: .2rem;
+        }
+        .hero h1 {
+            font-size: clamp(1.5rem, 3.4vw, 2.45rem);
+            line-height: 1.12;
+            letter-spacing: -.02em;
+            font-weight: 800;
+            color: #fff;
+        }
+        .hero-sub {
+            max-width: 760px;
+            margin-top: 1rem;
+            color: #c7f5ee;
+            font-size: clamp(.92rem, 1.5vw, 1.03rem);
+        }
+        .hero-sub strong { color: #fff; }
+        .hero-stats { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.6rem; }
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: .1rem;
+            min-width: 112px;
+            padding: .65rem 1rem;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .16);
+            backdrop-filter: blur(6px);
+        }
+        .stat-num { font-size: 1.2rem; font-weight: 800; color: #fff; line-height: 1.1; }
+        .stat-label { font-size: .7rem; color: #a7f3d0; letter-spacing: .03em; }
+
+        /* ---------- Layout ---------- */
+        .wrap {
+            position: relative;
+            z-index: 2;
+            max-width: 1180px;
+            margin: -2rem auto 0;
+            padding: 0 1.25rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: clamp(1.25rem, 2.5vw, 2rem);
+        }
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .eyebrow {
+            display: block;
+            font-size: .68rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--brand);
+            margin-bottom: .25rem;
+        }
+        .section-head h2 { font-size: clamp(1.05rem, 2vw, 1.35rem); letter-spacing: -.01em; font-weight: 800; }
+        .muted { color: var(--muted); font-size: .9rem; }
+        .link-btn {
+            border: none;
+            background: none;
+            color: var(--brand);
+            font-weight: 700;
+            font-size: .82rem;
+            padding: .35rem .5rem;
+            border-radius: 8px;
+        }
+        .link-btn:hover { background: var(--brand-soft); }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .4rem .75rem;
+            border-radius: 999px;
+            background: var(--brand-soft);
+            color: var(--brand-ink);
+            font-weight: 800;
+            font-size: .78rem;
+            border: 1px solid #99f6e4;
+        }
+
+        /* ---------- Guide ---------- */
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin-top: 1rem; }
+        .steps.collapsed { display: none; }
+        .step {
+            padding: 1rem;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #f8fafc, #fff);
+            border: 1px solid var(--line);
+        }
+        .step-num {
+            display: inline-grid;
+            place-items: center;
+            width: 30px; height: 30px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            font-weight: 800;
+            font-size: .85rem;
+            margin-bottom: .6rem;
+            box-shadow: 0 6px 14px -6px rgba(15, 118, 110, .7);
+        }
+        .step h3 { font-size: .92rem; font-weight: 800; margin-bottom: .25rem; }
+        .step p { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+        .guide-tip {
+            display: flex;
+            gap: .5rem;
+            align-items: flex-start;
+            margin-top: 1rem;
+            padding: .8rem 1rem;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: .82rem;
+        }
+
+        /* ---------- Selection slots ---------- */
+        .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0 1.5rem; }
+        .slot-card {
+            padding: .9rem;
+            border-radius: 16px;
+            border: 1.5px dashed #cbd5e1;
+            background: var(--surface-2);
+            transition: border-color .2s, background .2s, box-shadow .2s;
+        }
+        .slot-card.filled {
+            border-style: solid;
+            border-color: #99f6e4;
+            background: linear-gradient(180deg, #f0fdfa, #fff);
+            box-shadow: 0 8px 22px -14px rgba(15, 118, 110, .5);
+        }
+        .slot-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .55rem; }
+        .slot-badge {
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--brand);
+            background: var(--brand-soft);
+            padding: .22rem .55rem;
+            border-radius: 999px;
+        }
+        .slot-remove {
+            border: none;
+            background: none;
+            color: var(--danger);
+            font-size: .75rem;
+            font-weight: 700;
+            padding: .25rem .4rem;
+            border-radius: 8px;
+        }
+        .slot-remove:hover { background: var(--danger-soft); }
+        .slot-open {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: .2rem;
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: none;
+            padding: .4rem .2rem;
+            border-radius: 10px;
+        }
+        .slot-open:focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
+        .slot-card.empty .slot-open { align-items: center; justify-content: center; padding: 1.1rem .5rem; color: var(--muted); }
+        .slot-plus {
+            display: grid;
+            place-items: center;
+            width: 34px; height: 34px;
+            margin-bottom: .35rem;
+            border-radius: 50%;
+            background: #fff;
+            border: 1px solid var(--line);
+            color: var(--brand);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .slot-hint { font-weight: 800; color: var(--ink); font-size: .88rem; }
+        .slot-sub { font-size: .72rem; color: var(--muted); }
+        .slot-name { font-weight: 800; font-size: .92rem; line-height: 1.3; }
+        .slot-meta { font-size: .74rem; color: var(--muted); }
+
+        /* ---------- Simulation row ---------- */
+        .sim-row {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--line);
+        }
+        .field label { display: block; font-weight: 800; font-size: .82rem; margin-bottom: .45rem; }
+        .input-wrap { position: relative; }
+        .input-wrap svg { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+        .input-wrap input {
+            width: 100%;
+            padding: .85rem 1rem .85rem 2.6rem;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            background: #fff;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .input-wrap input:focus { outline: none; border-color: var(--brand-2); box-shadow: 0 0 0 4px rgba(13, 148, 136, .14); }
+        .check {
+            display: flex;
+            gap: .5rem;
+            align-items: flex-start;
+            margin-top: .7rem;
+            font-size: .78rem;
+            color: var(--muted);
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        .check input { margin-top: .15rem; accent-color: var(--brand); }
+        .weights { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; }
+        .weights-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: .75rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: .7rem;
+        }
+        .weight-row {
+            display: grid;
+            grid-template-columns: 1fr 90px 48px;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: .45rem;
+            font-size: .75rem;
+        }
+        .weight-row .wl { color: var(--ink); font-weight: 600; }
+        .weight-row .wl small { color: var(--muted); font-weight: 500; }
+        .weight-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .weight-bar span {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand), var(--brand-2));
+            animation: grow 1s cubic-bezier(.2, .8, .2, 1) forwards;
+        }
+        .weight-val { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand-ink); }
+        @keyframes grow { to { width: var(--w); } }
+
+        .actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1.25rem; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            padding: .8rem 1.25rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: .88rem;
+            border: 1.5px solid transparent;
+            transition: transform .15s, box-shadow .2s, background .2s, color .2s;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            color: #fff;
+            box-shadow: 0 12px 24px -12px rgba(15, 118, 110, .8);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -12px rgba(15, 118, 110, .9); }
+        .btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+        .btn-ghost:hover { background: var(--surface-2); border-color: #cbd5e1; }
+        .btn:focus-visible, .link-btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
+
+        /* ---------- Program list ---------- */
+        .list-tools { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.1rem; }
+        .search { position: relative; flex: 1; min-width: 220px; }
+        .search svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+        .search input {
+            width: 100%;
+            padding: .75rem 1rem .75rem 2.5rem;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            font-size: .88rem;
+        }
+        .search input:focus { outline: none; border-color: var(--brand-2); box-shadow: 0 0 0 4px rgba(13, 148, 136, .12); }
+        .seg {
+            display: flex;
+            gap: .25rem;
+            padding: .25rem;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+        .seg button {
+            border: none;
+            background: none;
+            padding: .45rem .7rem;
+            border-radius: 9px;
+            font-size: .76rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .seg button.active { background: #fff; color: var(--brand-ink); box-shadow: var(--shadow-sm); }
+        .seg button:disabled { opacity: .4; cursor: not-allowed; }
+        .count { font-size: .76rem; color: var(--muted); font-weight: 600; }
+
+        .prog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: .9rem; }
+        .prog-card {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+            padding: 1rem;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #fff;
+            transition: transform .18s, box-shadow .2s, border-color .2s;
+            animation: rise .45s both;
+            animation-delay: calc(var(--d, 0) * 18ms);
+        }
+        @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .prog-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+        .prog-card.selected {
+            border-color: var(--brand-2);
+            background: linear-gradient(180deg, #f0fdfa, #fff);
+            box-shadow: 0 0 0 2px rgba(13, 148, 136, .18), var(--shadow-md);
+        }
+        .prog-top { display: flex; justify-content: space-between; gap: .5rem; align-items: flex-start; }
+        .prog-top h3 { font-size: .86rem; font-weight: 800; line-height: 1.3; letter-spacing: .005em; }
+        .slot-tag {
+            flex: none;
+            font-size: .62rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #92400e;
+            background: var(--accent-soft);
+            border: 1px solid #fde68a;
+            padding: .18rem .45rem;
+            border-radius: 999px;
+        }
+        .prog-status { min-height: 20px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            font-size: .68rem;
+            font-weight: 800;
+            padding: .22rem .5rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+        .status-aman { background: var(--ok-soft); color: #047857; border-color: #a7f3d0; }
+        .status-dekat { background: var(--warn-soft); color: #b45309; border-color: #fde68a; }
+        .status-tidak { background: var(--danger-soft); color: #b91c1c; border-color: #fecaca; }
+        .prog-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .75rem; margin: 0; }
+        .prog-metrics div { display: flex; flex-direction: column; gap: .05rem; }
+        .prog-metrics dt { font-size: .64rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+        .prog-metrics dd { margin: 0; font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .prog-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: .5rem;
+            margin-top: auto;
+            padding-top: .55rem;
+            border-top: 1px dashed var(--line);
+        }
+        .passing { font-size: .68rem; color: var(--muted); }
+        .btn-card {
+            padding: .45rem .8rem;
+            border-radius: 9px;
+            font-size: .75rem;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+            background: var(--brand-soft);
+            color: var(--brand-ink);
+            transition: background .15s;
+        }
+        .btn-card:hover { background: #99f6e4; }
+        .btn-card.remove { background: var(--danger-soft); color: #b91c1c; }
+        .btn-card.remove:hover { background: #fecaca; }
+        .empty {
+            grid-column: 1 / -1;
+            padding: 2.2rem 1rem;
+            text-align: center;
+            color: var(--muted);
+            background: var(--surface-2);
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            font-size: .86rem;
+        }
+
+        /* ---------- Ranking ---------- */
+        .recommendation {
+            position: relative;
+            overflow: hidden;
+            margin: 1rem 0;
+            padding: 1.1rem 1.25rem;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #064e3b, #0f766e);
+            color: #e6fffb;
+            box-shadow: 0 18px 34px -18px rgba(6, 78, 59, .8);
+        }
+        .recommendation::after {
+            content: "";
+            position: absolute;
+            right: -40px; top: -40px;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, .25);
+            filter: blur(10px);
+        }
+        .recommendation .rec-label {
+            position: relative;
+            z-index: 1;
+            font-size: .68rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: #fcd34d;
+        }
+        .recommendation h3 { position: relative; z-index: 1; margin: .3rem 0 .2rem; font-size: 1.1rem; font-weight: 800; color: #fff; }
+        .recommendation p { position: relative; z-index: 1; font-size: .8rem; color: #a7f3d0; }
+        .rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
+        .rank-item {
+            display: flex;
+            gap: .85rem;
+            align-items: center;
+            padding: .8rem .9rem;
+            border-radius: 13px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+        }
+        .rank-item.top1 { background: linear-gradient(180deg, #fffbeb, #fff); border-color: #fcd34d; }
+        .rank-item.top2 { background: linear-gradient(180deg, #f8fafc, #fff); border-color: #cbd5e1; }
+        .rank-item.top3 { background: linear-gradient(180deg, #fff7ed, #fff); border-color: #fdba74; }
+        .rank-medal {
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 38px; height: 38px;
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid var(--line);
+            font-weight: 800;
+            font-size: .95rem;
+            color: var(--brand-ink);
+            font-variant-numeric: tabular-nums;
+        }
+        .top1 .rank-medal { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #7c2d12; border-color: #fcd34d; }
+        .top2 .rank-medal { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #334155; border-color: #cbd5e1; }
+        .top3 .rank-medal { background: linear-gradient(135deg, #fb923c, #fdba74); color: #7c2d12; border-color: #fdba74; }
+        .rank-body { flex: 1; min-width: 0; }
+        .rank-name { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: .86rem; font-weight: 800; line-height: 1.3; }
+        .badge-picked {
+            font-size: .6rem;
+            font-weight: 800;
+            color: #92400e;
+            background: var(--accent-soft);
+            border: 1px solid #fde68a;
+            padding: .1rem .4rem;
+            border-radius: 999px;
+        }
+        .rank-sub { margin-top: .15rem; font-size: .7rem; color: var(--muted); }
+        .rank-bar { height: 6px; margin-top: .4rem; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .rank-bar span {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand), var(--brand-2));
+            transition: width .9s cubic-bezier(.2, .8, .2, 1);
+        }
+        .rank-q { flex: none; min-width: 86px; text-align: right; }
+        .rank-q b { display: block; font-size: .86rem; font-weight: 800; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+        .rank-q small { font-size: .6rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+
+        .footer { padding: .5rem .25rem 0; text-align: center; color: var(--muted); font-size: .75rem; }
+        .footer strong { color: var(--brand-ink); }
+
+        /* ---------- Picker modal ---------- */
+        .picker-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(6, 24, 38, .55);
+            backdrop-filter: blur(6px);
+            animation: fade .2s ease;
+        }
+        .picker-overlay[hidden] { display: none; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .picker {
+            display: flex;
+            flex-direction: column;
+            width: min(640px, 100%);
+            max-height: min(80vh, 720px);
+            overflow: hidden;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            animation: pop .25s cubic-bezier(.2, .8, .2, 1);
+        }
+        @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+        .picker-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.2rem 1.25rem .8rem; }
+        .picker-head h3 { font-size: 1.05rem; font-weight: 800; }
+        .icon-btn {
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 34px; height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+        .icon-btn:hover { background: #e2e8f0; color: var(--ink); }
+        .picker-search { margin: 0 1.25rem .8rem; flex: none; }
+        .picker-list { overflow-y: auto; padding: .25rem 1rem 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
+        .pick-option {
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            padding: .7rem .8rem;
+            text-align: left;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: #fff;
+            transition: background .15s, border-color .15s;
+        }
+        .pick-option:hover:not(:disabled) { background: var(--brand-soft); border-color: #99f6e4; }
+        .pick-option.current { border-color: var(--brand-2); background: linear-gradient(180deg, #f0fdfa, #fff); }
+        .pick-option:disabled { opacity: .55; cursor: not-allowed; background: var(--surface-2); }
+        .pick-name { font-size: .85rem; font-weight: 800; line-height: 1.3; }
+        .pick-meta { font-size: .7rem; color: var(--muted); }
+        .pick-flag {
+            align-self: flex-start;
+            margin-top: .15rem;
+            font-size: .62rem;
+            font-weight: 800;
+            color: #92400e;
+            background: var(--accent-soft);
+            border: 1px solid #fde68a;
+            padding: .1rem .4rem;
+            border-radius: 999px;
+        }
+        .picker .empty { margin: 0; }
+
+        /* ---------- Toast ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1.4rem;
+            z-index: 80;
+            max-width: min(90vw, 420px);
+            padding: .75rem 1.1rem;
+            border-radius: 12px;
+            background: #0f172a;
+            color: #fff;
+            font-size: .82rem;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 20px);
+            transition: opacity .2s, transform .25s;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast.success { background: #065f46; }
+        .toast.warn { background: #92400e; }
+        .toast.error { background: #991b1b; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 900px) {
+            .steps { grid-template-columns: repeat(2, 1fr); }
+            .sim-row { grid-template-columns: 1fr; }
+            .wrap { margin-top: -1.4rem; }
+        }
+        @media (max-width: 640px) {
+            .hero { padding-top: 2rem; }
+            .brand { gap: .75rem; }
+            .brand-mark { width: 48px; height: 48px; border-radius: 13px; }
+            .slots { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr; }
+            .seg { width: 100%; }
+            .seg button { flex: 1; }
+            .list-tools .search { min-width: 100%; }
+            .weight-row { grid-template-columns: 1fr 64px 44px; }
+            .rank-q { min-width: 64px; }
+            .rank-item { gap: .6rem; }
+            .prog-grid { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+<header class="hero">
+    <div class="hero-inner">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3 2.5 7.5 12 12l9.5-4.5L12 3Z" fill="#5eead4"/>
+                    <path d="M6 10.2v4.3c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M21.5 7.5v5" stroke="#fcd34d" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <span class="brand-eyebrow">Sistem Pendukung Keputusan &middot; CRITIC &amp; WASPAS</span>
+                <h1>Universitas Top 5 Terbesar di Indonesia</h1>
+            </div>
+        </div>
+        <p class="hero-sub">
+            Simulasi pemilihan program studi sarjana Saintek. Pilih maksimal <strong>2 prodi</strong>,
+            bandingkan skor, dan temukan rekomendasi terbaik berdasarkan data UTBK 2024.
+        </p>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num" id="statProdi">50</span><span class="stat-label">Program Studi</span></div>
+            <div class="stat"><span class="stat-num">5</span><span class="stat-label">Kriteria Penilaian</span></div>
+            <div class="stat"><span class="stat-num">2</span><span class="stat-label">Maks. Pilihan</span></div>
+            <div class="stat"><span class="stat-num">2024</span><span class="stat-label">Data Acuan</span></div>
+        </div>
+    </div>
+</header>
+
+<main class="wrap">
+    <section class="card guide" aria-labelledby="guideTitle">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Panduan Penggunaan</span>
+                <h2 id="guideTitle">Empat langkah memilih prodi</h2>
+            </div>
+            <button class="link-btn" id="toggleGuide" type="button">Sembunyikan</button>
+        </div>
+        <div class="steps" id="guideSteps">
+            <div class="step">
+                <span class="step-num">1</span>
+                <h3>Masukkan nilai UTBK</h3>
+                <p>Isi perkiraan nilai UTBK-mu. Nilai ini dipakai untuk menandai status kelayakan setiap prodi.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">2</span>
+                <h3>Pilih maksimal 2 prodi</h3>
+                <p>Klik slot Pilihan 1 atau Pilihan 2, cari prodi, lalu pilih. Bisa juga lewat tombol Pilih pada kartu prodi.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">3</span>
+                <h3>Jalankan simulasi</h3>
+                <p>Tekan tombol Jalankan Simulasi. Sistem menghitung skor Q memakai metode WASPAS dengan bobot CRITIC tetap.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">4</span>
+                <h3>Baca hasil &amp; bandingkan</h3>
+                <p>Lihat peringkat, skor Q, dan status kelayakan. Prodi dengan skor Q tertinggi menjadi rekomendasi terbaik.</p>
+            </div>
+        </div>
+        <div class="guide-tip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:none;margin-top:1px">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M12 10.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="12" cy="7.5" r="1" fill="currentColor"/>
+            </svg>
+            <span>Pemilihan dibatasi 2 prodi, meniru skema SNBP. Gunakan pencarian dan filter status agar lebih cepat menemukan prodi yang cocok.</span>
+        </div>
+    </section>
+
+    <section class="card controls" aria-labelledby="selectionTitle">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Langkah 1 &amp; 2</span>
+                <h2 id="selectionTitle">Pilih maksimal 2 program studi</h2>
+            </div>
+            <span class="pill" id="slotCounter">0 / 2 dipilih</span>
+        </div>
+        <p class="muted">Klik slot di bawah untuk mencari prodi, atau tekan tombol <strong>Pilih</strong> pada kartu prodi. Pilihan pertama dan kedua akan dibandingkan pada hasil simulasi.</p>
+
+        <div class="slots" id="slots"></div>
+
+        <div class="sim-row">
+            <div class="field">
+                <label for="utbkInput">Nilai Target UTBK kamu</label>
+                <div class="input-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 19V5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="m7 15 3-3 3 2 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <input type="number" id="utbkInput" min="0" max="1000" step="1" value="700" placeholder="Contoh: 700">
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="filterScore" checked>
+                    Saat simulasi tanpa pilihan, sertakan hanya prodi yang nilai minimumnya tidak melebihi UTBK saya.
+                </label>
+            </div>
+            <div class="weights" aria-label="Bobot kriteria CRITIC">
+                <div class="weights-head"><span>Bobot Kriteria (CRITIC)</span><span>Total 100%</span></div>
+                <div class="weight-row">
+                    <span class="wl">Daya Tampung <small>(Benefit)</small></span>
+                    <span class="weight-bar"><span style="--w:35.52%"></span></span>
+                    <span class="weight-val">35,52%</span>
+                </div>
+                <div class="weight-row">
+                    <span class="wl">Jumlah Peminat <small>(Cost)</small></span>
+                    <span class="weight-bar"><span style="--w:16.96%"></span></span>
+                    <span class="weight-val">16,96%</span>
+                </div>
+                <div class="weight-row">
+                    <span class="wl">Rasio Keketatan <small>(Cost)</small></span>
+                    <span class="weight-bar"><span style="--w:12.87%"></span></span>
+                    <span class="weight-val">12,87%</span>
+                </div>
+                <div class="weight-row">
+                    <span class="wl">Skor Rata-rata Ujian <small>(Cost)</small></span>
+                    <span class="weight-bar"><span style="--w:18.73%"></span></span>
+                    <span class="weight-val">18,73%</span>
+                </div>
+                <div class="weight-row">
+                    <span class="wl">Skor Minimum Ujian <small>(Cost)</small></span>
+                    <span class="weight-bar"><span style="--w:15.93%"></span></span>
+                    <span class="weight-val">15,93%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="btnSimulate" class="btn btn-primary" type="button">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 4 15 8-15 8V4Z" fill="currentColor"/>
+                </svg>
+                Jalankan Simulasi
+            </button>
+            <button id="btnReset" class="btn btn-ghost" type="button">Reset Pilihan</button>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="listTitle">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Langkah 2</span>
+                <h2 id="listTitle">Jelajahi program studi</h2>
+            </div>
+            <span class="count" id="countInfo"></span>
+        </div>
+        <div class="list-tools">
+            <div class="search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                    <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Cari program studi...">
+            </div>
+            <div class="seg" id="statusFilter" role="group" aria-label="Filter status kelayakan">
+                <button type="button" data-status="all" class="active">Semua</button>
+                <button type="button" data-status="aman">Aman</button>
+                <button type="button" data-status="dekat">Mendekati</button>
+                <button type="button" data-status="tidak">Tidak memenuhi</button>
+            </div>
+        </div>
+        <div class="prog-grid" id="progList"></div>
+    </section>
+
+    <section class="card ranking" id="rankingSection" aria-labelledby="rankingTitle" hidden>
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Hasil Simulasi</span>
+                <h2 id="rankingTitle">Hasil Peringkat</h2>
+            </div>
+            <button class="link-btn" id="btnCloseRanking" type="button">Tutup</button>
+        </div>
+        <p class="muted" id="rankingInfo"></p>
+        <div id="recommendation"></div>
+        <ol class="rank-list" id="rankingList"></ol>
+    </section>
+
+    <footer class="footer">
+        <p>Data acuan UTBK Saintek 2024 &middot; Metode <strong>CRITIC&ndash;WASPAS</strong> (&lambda; = 0,5) &middot; Bobot kriteria bersifat tetap.</p>
+    </footer>
+</main>
+
+<div class="picker-overlay" id="pickerOverlay" hidden>
+    <div class="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+        <div class="picker-head">
+            <div>
+                <span class="eyebrow" id="pickerSlotLabel">Pilihan 1</span>
+                <h3 id="pickerTitle">Cari program studi</h3>
+            </div>
+            <button class="icon-btn" id="pickerClose" type="button" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="search picker-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input type="text" id="pickerSearch" placeholder="Ketik nama prodi...">
+        </div>
+        <div class="picker-list" id="pickerList" role="listbox" aria-label="Daftar program studi"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    const programs = [
+        {name: "AKUAKULTUR (BUDIDAYA PERIKANAN)", quota: 23, applicants: 228, competition_ratio: 9.91, passing_grade: 664, min_score: 653, type: "Benefit"},
+        {name: "KEHUTANAN", quota: 90, applicants: 1030, competition_ratio: 11.44, passing_grade: 662, min_score: 652, type: "Cost"},
+        {name: "TEKNOLOGI INDUSTRI PERTANIAN", quota: 30, applicants: 388, competition_ratio: 12.93, passing_grade: 663, min_score: 653, type: "Cost"},
+        {name: "FISIKA", quota: 21, applicants: 151, competition_ratio: 7.19, passing_grade: 638, min_score: 627, type: "Cost"},
+        {name: "PENYULUHAN DAN KOMUNIKASI PERTANIAN", quota: 9, applicants: 162, competition_ratio: 18.0, passing_grade: 688, min_score: 677, type: "Cost"},
+        {name: "TEKNIK FISIKA", quota: 42, applicants: 215, competition_ratio: 5.12, passing_grade: 613, min_score: 601, type: "Benefit"},
+        {name: "MANAJEMEN SUMBERDAYA AKUATIK (MANAJEMEN SUMBER DAYA PERIKANAN)", quota: 23, applicants: 273, competition_ratio: 11.87, passing_grade: 664, min_score: 653, type: "Cost"},
+        {name: "TEKNIK GEODESI", quota: 38, applicants: 527, competition_ratio: 13.87, passing_grade: 688, min_score: 678, type: "Cost"},
+        {name: "ELEKTRONIKA DAN INSTRUMENTASI", quota: 27, applicants: 330, competition_ratio: 12.22, passing_grade: 663, min_score: 652, type: "Cost"},
+        {name: "TEKNIK PERTANIAN", quota: 27, applicants: 303, competition_ratio: 11.22, passing_grade: 663, min_score: 654, type: "Cost"},
+        {name: "MIKROBIOLOGI PERTANIAN", quota: 11, applicants: 134, competition_ratio: 12.18, passing_grade: 663, min_score: 652, type: "Cost"},
+        {name: "TEKNIK MESIN", quota: 51, applicants: 1019, competition_ratio: 19.98, passing_grade: 689, min_score: 678, type: "Cost"},
+        {name: "FILSAFAT", quota: 45, applicants: 535, competition_ratio: 11.89, passing_grade: 664, min_score: 654, type: "Cost"},
+        {name: "AGRONOMI", quota: 24, applicants: 241, competition_ratio: 10.04, passing_grade: 663, min_score: 653, type: "Cost"},
+        {name: "KIMIA", quota: 45, applicants: 414, competition_ratio: 9.2, passing_grade: 638, min_score: 627, type: "Cost"},
+        {name: "ARKEOLOGI", quota: 21, applicants: 353, competition_ratio: 16.81, passing_grade: 687, min_score: 676, type: "Cost"},
+        {name: "HIGIENE GIGI", quota: 17, applicants: 300, competition_ratio: 17.65, passing_grade: 689, min_score: 677, type: "Cost"},
+        {name: "ILMU TANAH", quota: 23, applicants: 216, competition_ratio: 9.39, passing_grade: 664, min_score: 654, type: "Cost"},
+        {name: "MATEMATIKA", quota: 20, applicants: 336, competition_ratio: 16.8, passing_grade: 688, min_score: 679, type: "Cost"},
+        {name: "ILMU DAN INDUSTRI PETERNAKAN", quota: 90, applicants: 694, competition_ratio: 7.71, passing_grade: 638, min_score: 628, type: "Benefit"},
+        {name: "GEOFISIKA", quota: 21, applicants: 217, competition_ratio: 10.33, passing_grade: 663, min_score: 651, type: "Cost"},
+        {name: "TEKNIK SUMBER DAYA AIR", quota: 15, applicants: 353, competition_ratio: 23.53, passing_grade: 687, min_score: 676, type: "Cost"},
+        {name: "KARTOGRAFI DAN PENGINDERAAN JAUH", quota: 30, applicants: 346, competition_ratio: 11.53, passing_grade: 664, min_score: 653, type: "Cost"},
+        {name: "PEMBANGUNAN WILAYAH", quota: 24, applicants: 289, competition_ratio: 12.04, passing_grade: 664, min_score: 653, type: "Cost"},
+        {name: "GEOGRAFI LINGKUNGAN", quota: 30, applicants: 362, competition_ratio: 12.07, passing_grade: 662, min_score: 651, type: "Cost"},
+        {name: "TEKNOLOGI INFORMASI", quota: 24, applicants: 1627, competition_ratio: 67.79, passing_grade: 754, min_score: 713, type: "Cost"},
+        {name: "KEDOKTERAN GIGI", quota: 47, applicants: 1350, competition_ratio: 28.72, passing_grade: 751, min_score: 701, type: "Cost"},
+        {name: "TEKNIK BIOMEDIS", quota: 18, applicants: 452, competition_ratio: 25.11, passing_grade: 746, min_score: 701, type: "Cost"},
+        {name: "TEKNIK INFRASTRUKTUR LINGKUNGAN", quota: 15, applicants: 557, competition_ratio: 37.13, passing_grade: 754, min_score: 715, type: "Cost"},
+        {name: "TEKNIK ELEKTRO", quota: 30, applicants: 755, competition_ratio: 25.17, passing_grade: 748, min_score: 706, type: "Cost"},
+        {name: "TEKNIK GEOLOGI", quota: 36, applicants: 1105, competition_ratio: 30.69, passing_grade: 748, min_score: 701, type: "Cost"},
+        {name: "TEKNIK NUKLIR", quota: 15, applicants: 377, competition_ratio: 25.13, passing_grade: 750, min_score: 702, type: "Cost"},
+        {name: "ILMU AKTUARIA", quota: 17, applicants: 417, competition_ratio: 24.53, passing_grade: 753, min_score: 706, type: "Cost"},
+        {name: "TEKNOLOGI PANGAN DAN HASIL PERTANIAN", quota: 33, applicants: 1015, competition_ratio: 30.76, passing_grade: 748, min_score: 705, type: "Cost"},
+        {name: "GIZI", quota: 30, applicants: 1092, competition_ratio: 36.4, passing_grade: 751, min_score: 706, type: "Cost"},
+        {name: "STATISTIKA", quota: 20, applicants: 544, competition_ratio: 27.2, passing_grade: 753, min_score: 714, type: "Cost"},
+        {name: "PERENCANAAN WILAYAH DAN KOTA", quota: 18, applicants: 674, competition_ratio: 37.44, passing_grade: 751, min_score: 706, type: "Cost"},
+        {name: "TEKNIK SIPIL", quota: 33, applicants: 1336, competition_ratio: 40.48, passing_grade: 751, min_score: 708, type: "Cost"},
+        {name: "BIOLOGI", quota: 68, applicants: 516, competition_ratio: 7.59, passing_grade: 638, min_score: 627, type: "Cost"},
+        {name: "EKONOMI PERTANIAN DAN AGRIBISNIS", quota: 27, applicants: 483, competition_ratio: 17.89, passing_grade: 688, min_score: 676, type: "Cost"},
+        {name: "KEDOKTERAN HEWAN", quota: 60, applicants: 789, competition_ratio: 13.15, passing_grade: 663, min_score: 653, type: "Cost"},
+        {name: "KEDOKTERAN", quota: 53, applicants: 3889, competition_ratio: 73.38, passing_grade: 749, min_score: 712, type: "Cost"},
+        {name: "ARSITEKTUR", quota: 24, applicants: 944, competition_ratio: 39.33, passing_grade: 750, min_score: 710, type: "Cost"},
+        {name: "TEKNIK INDUSTRI", quota: 36, applicants: 1429, competition_ratio: 39.69, passing_grade: 752, min_score: 714, type: "Cost"},
+        {name: "ILMU KEPERAWATAN", quota: 36, applicants: 1178, competition_ratio: 32.72, passing_grade: 753, min_score: 713, type: "Cost"},
+        {name: "TEKNIK KIMIA", quota: 42, applicants: 800, competition_ratio: 19.05, passing_grade: 687, min_score: 676, type: "Cost"},
+        {name: "PROTEKSI TANAMAN (ILMU HAMA DAN PENYAKIT TUMBUHAN)", quota: 23, applicants: 305, competition_ratio: 13.26, passing_grade: 663, min_score: 651, type: "Cost"},
+        {name: "ILMU KOMPUTER", quota: 27, applicants: 1219, competition_ratio: 45.15, passing_grade: 748, min_score: 702, type: "Cost"},
+        {name: "TEKNOLOGI HASIL PERIKANAN", quota: 23, applicants: 129, competition_ratio: 5.61, passing_grade: 613, min_score: 604, type: "Cost"},
+        {name: "FARMASI", quota: 72, applicants: 2004, competition_ratio: 27.83, passing_grade: 745, min_score: 702, type: "Cost"}
+    ];
+
+    // Kriteria dan orientasi atribut mengikuti proposal/notebook proyek:
+    // kuota = Benefit, empat kriteria lainnya = Cost.
+    const CRITERIA = [
+        {key: "quota", label: "Daya Tampung", type: "Benefit"},
+        {key: "applicants", label: "Jumlah Peminat", type: "Cost"},
+        {key: "competition_ratio", label: "Rasio Keketatan", type: "Cost"},
+        {key: "passing_grade", label: "Skor Rata-rata Ujian", type: "Cost"},
+        {key: "min_score", label: "Skor Minimum Ujian", type: "Cost"}
+    ];
+    // Bobot objektif hasil CRITIC (sudah ternormalisasi, total = 1) — tetap, tidak diubah.
+    const CRITIC_WEIGHTS = {
+        quota: 0.355152364974513,
+        applicants: 0.169606941493646,
+        competition_ratio: 0.128666386083510,
+        passing_grade: 0.187297064489573,
+        min_score: 0.159277242958759
+    };
+    const LAMBDA = 0.5;
+    const MAX_CHOICES = 2;
+
+    const state = {
+        slots: Array(MAX_CHOICES).fill(null),
+        filterStatus: "all"
+    };
+
+    const BOUNDS = {};
+    CRITERIA.forEach(c => {
+        const values = programs.map(p => p[c.key]);
+        BOUNDS[c.key] = {min: Math.min(...values), max: Math.max(...values)};
+    });
+
+    const $ = id => document.getElementById(id);
+
+    function escapeHtml(text) {
+        return String(text).replace(/[&<>"']/g, ch => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[ch]);
+    }
+
+    function getScore() {
+        const raw = $("utbkInput").value.trim();
+        if (raw === "") return null;
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
+    }
+
+    function getStatus(p) {
+        const score = getScore();
+        if (score === null) return null;
+        if (score >= p.passing_grade) return {key: "aman", text: "Aman"};
+        if (score >= p.min_score) return {key: "dekat", text: "Mendekati"};
+        return {key: "tidak", text: "Tidak memenuhi"};
+    }
+
+    function statusBadge(p) {
+        const status = getStatus(p);
+        return status ? `<span class="badge status-${status.key}">${status.text}</span>` : "";
+    }
+
+    function computeQ(p, weights) {
+        let wsm = 0;
+        let wpm = 1;
+        CRITERIA.forEach(c => {
+            const {min, max} = BOUNDS[c.key];
+            const x = p[c.key];
+            // Normalisasi WASPAS: benefit = x/maks, cost = min/x
+            const r = c.type === "Benefit" ? (max === 0 ? 0 : x / max) : (x === 0 ? 0 : min / x);
+            wsm += weights[c.key] * r;
+            wpm *= Math.pow(r, weights[c.key]);
+        });
+        return LAMBDA * wsm + (1 - LAMBDA) * wpm;
+    }
+
+    /* ---------- Toast ---------- */
+    let toastTimer;
+    function toast(message, type = "info") {
+        const el = $("toast");
+        el.textContent = message;
+        el.className = `toast show ${type}`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = "toast"; }, 3200);
+    }
+
+    /* ---------- Slots ---------- */
+    function renderSlots() {
+        $("slots").innerHTML = state.slots.map((index, slot) => {
+            if (index === null) {
+                return `<div class="slot-card empty" data-slot="${slot}">
+                    <div class="slot-top"><span class="slot-badge">Pilihan ${slot + 1}</span></div>
+                    <button class="slot-open" data-slot="${slot}" type="button">
+                        <span class="slot-plus">+</span>
+                        <span class="slot-hint">Klik untuk memilih prodi</span>
+                        <span class="slot-sub">Pilihan ${slot === 0 ? "pertama" : "kedua"} &middot; maksimal 2</span>
+                    </button>
+                </div>`;
+            }
+            const p = programs[index];
+            return `<div class="slot-card filled" data-slot="${slot}">
+                <div class="slot-top">
+                    <span class="slot-badge">Pilihan ${slot + 1}</span>
+                    <button class="slot-remove" data-slot="${slot}" type="button">Hapus</button>
+                </div>
+                <button class="slot-open" data-slot="${slot}" type="button">
+                    <span class="slot-name">${escapeHtml(p.name)}</span>
+                    <span class="slot-meta">Daya tampung ${p.quota} &middot; Peminat ${p.applicants} &middot; Skor min. ${p.min_score}</span>
+                    ${statusBadge(p)}
+                </button>
+            </div>`;
+        }).join("");
+        $("slotCounter").textContent = `${state.slots.filter(v => v !== null).length} / ${MAX_CHOICES} dipilih`;
+    }
+
+    /* ---------- Program cards ---------- */
+    function renderCards() {
+        const query = $("searchInput").value.trim().toUpperCase();
+        const statusFilter = state.filterStatus;
+
+        const list = programs.map((p, i) => ({p, i})).filter(({p}) => {
+            if (query && !p.name.toUpperCase().includes(query)) return false;
+            if (statusFilter !== "all") {
+                const status = getStatus(p);
+                if (!status || status.key !== statusFilter) return false;
+            }
+            return true;
+        });
+
+        $("countInfo").textContent = `${list.length} dari ${programs.length} prodi`;
+
+        if (!list.length) {
+            $("progList").innerHTML = `<div class="empty">Tidak ada program studi yang cocok. Coba ubah kata kunci atau filter status.</div>`;
+            return;
+        }
+
+        $("progList").innerHTML = list.map(({p, i}, n) => {
+            const slot = state.slots.indexOf(i);
+            const isSelected = slot !== -1;
+            return `<article class="prog-card${isSelected ? " selected" : ""}" style="--d:${Math.min(n, 14)}">
+                <div class="prog-top">
+                    <h3>${escapeHtml(p.name)}</h3>
+                    ${isSelected ? `<span class="slot-tag">Pilihan ${slot + 1}</span>` : ""}
+                </div>
+                <div class="prog-status">${statusBadge(p)}</div>
+                <dl class="prog-metrics">
+                    <div><dt>Daya tampung</dt><dd>${p.quota}</dd></div>
+                    <div><dt>Peminat</dt><dd>${p.applicants}</dd></div>
+                    <div><dt>Rasio</dt><dd>${p.competition_ratio}</dd></div>
+                    <div><dt>Skor min.</dt><dd>${p.min_score}</dd></div>
+                </dl>
+                <div class="prog-foot">
+                    <span class="passing">Passing ${p.passing_grade}</span>
+                    <button class="btn-card${isSelected ? " remove" : ""}" data-index="${i}" type="button">${isSelected ? "Hapus pilihan" : "Pilih"}</button>
+                </div>
+            </article>`;
+        }).join("");
+    }
+
+    /* ---------- Picker modal ---------- */
+    let pickerSlot = 0;
+
+    function openPicker(slot) {
+        pickerSlot = slot;
+        $("pickerSlotLabel").textContent = `Pilihan ${slot + 1}`;
+        $("pickerSearch").value = "";
+        renderPickerList();
+        $("pickerOverlay").hidden = false;
+        document.body.classList.add("no-scroll");
+        setTimeout(() => $("pickerSearch").focus(), 60);
+    }
+
+    function closePicker() {
+        $("pickerOverlay").hidden = true;
+        document.body.classList.remove("no-scroll");
+    }
+
+    function renderPickerList() {
+        const query = $("pickerSearch").value.trim().toUpperCase();
+        const otherIndex = state.slots[1 - pickerSlot];
+        const currentIndex = state.slots[pickerSlot];
+        const list = programs.map((p, i) => ({p, i})).filter(({p}) => !query || p.name.toUpperCase().includes(query));
+
+        if (!list.length) {
+            $("pickerList").innerHTML = `<div class="empty">Tidak ada prodi yang cocok dengan pencarian.</div>`;
+            return;
+        }
+
+        $("pickerList").innerHTML = list.map(({p, i}) => {
+            const isOther = i === otherIndex;
+            const isCurrent = i === currentIndex;
+            return `<button class="pick-option${isCurrent ? " current" : ""}" data-index="${i}" type="button" ${isOther ? "disabled" : ""}>
+                <span class="pick-name">${escapeHtml(p.name)}</span>
+                <span class="pick-meta">Daya tampung ${p.quota} &middot; Peminat ${p.applicants} &middot; Skor min. ${p.min_score}</span>
+                ${isOther ? `<span class="pick-flag">Sudah dipilih di Pilihan ${2 - pickerSlot}</span>` : isCurrent ? `<span class="pick-flag">Terpilih</span>` : ""}
+            </button>`;
+        }).join("");
+    }
+
+    /* ---------- Status filter ---------- */
+    function setActiveStatus(value) {
+        document.querySelectorAll("#statusFilter button").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.status === value);
+        });
+    }
+
+    function syncStatusFilter() {
+        const hasScore = getScore() !== null;
+        document.querySelectorAll("#statusFilter button").forEach(btn => {
+            const isStatus = btn.dataset.status !== "all";
+            btn.disabled = isStatus && !hasScore;
+        });
+        if (!hasScore && state.filterStatus !== "all") {
+            state.filterStatus = "all";
+            setActiveStatus("all");
+        }
+    }
+
+    /* ---------- Simulation ---------- */
+    function runSimulation() {
+        const score = getScore();
+        const useFilter = $("filterScore").checked;
+        const selectedIdx = state.slots.filter(v => v !== null);
+        const hasSelection = selectedIdx.length > 0;
+
+        let candidates;
+        if (hasSelection) {
+            candidates = selectedIdx.map(i => ({p: programs[i], i}));
+        } else {
+            candidates = programs.map((p, i) => ({p, i}));
+            if (useFilter && score !== null) {
+                candidates = candidates.filter(({p}) => score >= p.min_score);
+            }
+        }
+
+        const ranked = candidates
+            .map(item => ({...item, q: computeQ(item.p, CRITIC_WEIGHTS)}))
+            .sort((a, b) => b.q - a.q);
+
+        const section = $("rankingSection");
+        section.hidden = false;
+
+        $("rankingTitle").textContent = hasSelection
+            ? `Hasil Peringkat — ${selectedIdx.length} Prodi Pilihan`
+            : "Hasil Peringkat — Seluruh Prodi";
+
+        const parts = [];
+        if (hasSelection) parts.push(`Membandingkan ${selectedIdx.length} prodi pilihanmu`);
+        else parts.push(`Meranking ${candidates.length} prodi`);
+        if (score !== null) parts.push(`dengan nilai UTBK ${score}`);
+        if (!hasSelection && useFilter && score !== null) parts.push("prodi di atas nilai UTBK disaring");
+        $("rankingInfo").textContent = parts.join(" ") + ". Skor Q dihitung dengan metode WASPAS (λ = 0,5).";
+
+        const rec = $("recommendation");
+        if (ranked.length) {
+            const best = ranked[0];
+            const status = getStatus(best.p);
+            rec.innerHTML = `<div class="recommendation">
+                <div class="rec-label">Rekomendasi Terbaik</div>
+                <h3>${escapeHtml(best.p.name)}</h3>
+                <p>Skor Q ${best.q.toFixed(6)}${status ? ` &middot; Status ${status.text}` : ""} &middot; Daya tampung ${best.p.quota} &middot; Peminat ${best.p.applicants}</p>
+            </div>`;
+        } else {
+            rec.innerHTML = "";
+        }
+
+        $("rankingList").innerHTML = ranked.length
+            ? ranked.map((r, index) => {
+                const status = getStatus(r.p);
+                const slot = state.slots.indexOf(r.i);
+                const cls = index === 0 ? "top1" : index === 1 ? "top2" : index === 2 ? "top3" : "";
+                return `<li class="rank-item ${cls}">
+                    <span class="rank-medal">${index + 1}</span>
+                    <div class="rank-body">
+                        <div class="rank-name">${escapeHtml(r.p.name)}${slot !== -1 ? `<span class="badge-picked">Pilihan ${slot + 1}</span>` : ""}</div>
+                        <div class="rank-sub">Daya tampung ${r.p.quota} &middot; Peminat ${r.p.applicants} &middot; Rasio ${r.p.competition_ratio} &middot; Passing ${r.p.passing_grade} &middot; Min ${r.p.min_score}${status ? ` &middot; ${status.text}` : ""}</div>
+                        <div class="rank-bar"><span data-w="${(r.q * 100).toFixed(1)}"></span></div>
+                    </div>
+                    <div class="rank-q"><b>${r.q.toFixed(6)}</b><small>Skor Q</small></div>
+                </li>`;
+            }).join("")
+            : `<li class="empty">Tidak ada prodi yang memenuhi kriteria. Naikkan nilai UTBK, matikan filter nilai, atau pilih prodi lain.</li>`;
+
+        requestAnimationFrame(() => {
+            $("rankingList").querySelectorAll(".rank-bar span").forEach(el => {
+                el.style.width = el.dataset.w + "%";
+            });
+        });
+
+        section.scrollIntoView({behavior: "smooth", block: "start"});
+    }
+
+    /* ---------- Events ---------- */
+    $("slots").addEventListener("click", event => {
+        const remove = event.target.closest(".slot-remove");
+        if (remove) {
+            const slot = Number(remove.dataset.slot);
+            state.slots[slot] = null;
+            renderSlots();
+            renderCards();
+            toast(`Pilihan ${slot + 1} dikosongkan.`, "info");
+            return;
+        }
+        const open = event.target.closest(".slot-open");
+        if (open) openPicker(Number(open.dataset.slot));
+    });
+
+    $("progList").addEventListener("click", event => {
+        const btn = event.target.closest(".btn-card");
+        if (!btn) return;
+        const index = Number(btn.dataset.index);
+        const slot = state.slots.indexOf(index);
+        if (slot !== -1) {
+            state.slots[slot] = null;
+            renderSlots();
+            renderCards();
+            toast(`Pilihan ${slot + 1} dikosongkan.`, "info");
+            return;
+        }
+        const empty = state.slots.indexOf(null);
+        if (empty === -1) {
+            toast("Maksimal 2 pilihan. Hapus salah satu pilihan terlebih dahulu.", "warn");
+            return;
+        }
+        state.slots[empty] = index;
+        renderSlots();
+        renderCards();
+        toast(`${programs[index].name} masuk ke Pilihan ${empty + 1}.`, "success");
+    });
+
+    $("pickerList").addEventListener("click", event => {
+        const option = event.target.closest(".pick-option");
+        if (!option || option.disabled) return;
+        const index = Number(option.dataset.index);
+        state.slots[pickerSlot] = index;
+        closePicker();
+        renderSlots();
+        renderCards();
+        toast(`${programs[index].name} dipilih sebagai Pilihan ${pickerSlot + 1}.`, "success");
+    });
+
+    $("pickerSearch").addEventListener("input", renderPickerList);
+    $("pickerClose").addEventListener("click", closePicker);
+    $("pickerOverlay").addEventListener("click", event => {
+        if (event.target === $("pickerOverlay")) closePicker();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !$("pickerOverlay").hidden) closePicker();
+    });
+
+    $("utbkInput").addEventListener("input", () => {
+        syncStatusFilter();
+        renderSlots();
+        renderCards();
+    });
+    $("utbkInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") runSimulation();
+    });
+    $("filterScore").addEventListener("change", renderCards);
+    $("searchInput").addEventListener("input", renderCards);
+
+    document.querySelectorAll("#statusFilter button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            state.filterStatus = btn.dataset.status;
+            setActiveStatus(state.filterStatus);
+            renderCards();
+        });
+    });
+
+    $("btnSimulate").addEventListener("click", runSimulation);
+    $("btnReset").addEventListener("click", () => {
+        state.slots = Array(MAX_CHOICES).fill(null);
+        state.filterStatus = "all";
+        setActiveStatus("all");
+        $("rankingSection").hidden = true;
+        $("recommendation").innerHTML = "";
+        $("rankingList").innerHTML = "";
+        renderSlots();
+        renderCards();
+        toast("Pilihan dan hasil simulasi direset.", "info");
+    });
+    $("btnCloseRanking").addEventListener("click", () => {
+        $("rankingSection").hidden = true;
+    });
+
+    $("toggleGuide").addEventListener("click", () => {
+        const collapsed = $("guideSteps").classList.toggle("collapsed");
+        $("toggleGuide").textContent = collapsed ? "Tampilkan" : "Sembunyikan";
+    });
+
+    /* ---------- Init ---------- */
+    $("statProdi").textContent = programs.length;
+    syncStatusFilter();
+    renderSlots();
+    renderCards();
+</script>
+</body>
+</html>
